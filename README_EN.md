@@ -1,10 +1,10 @@
 # tw-gov-overseas-trip-kit
 
-[![Version](https://img.shields.io/badge/version-v1.6.1-blue)](https://github.com/Imbad0202/tw-gov-overseas-trip-kit/releases)
+[![Version](https://img.shields.io/badge/version-v1.7.0-blue)](https://github.com/Imbad0202/tw-gov-overseas-trip-kit/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/sponsor-Buy%20Me%20a%20Coffee-orange?logo=buy-me-a-coffee)](https://buymeacoffee.com/crucify020v)
 
-**Last Updated**: 2026-09-15
+**Last Updated**: 2026-12-17
 
 Document generation toolkit for Taiwan government overseas trip reports, aligned with the **Executive Yuan Overseas Trip Report Processing Guidelines (Appendix I/II)** format, and referencing the **Overseas Travel Expense Reimbursement Rules** (amended 2025-05-13).
 
@@ -12,12 +12,12 @@ Document generation toolkit for Taiwan government overseas trip reports, aligned
 
 ---
 
-## What's new in v1.6.1
+## What's new in v1.7.0
 
-- README gains a "Last Updated" line and this section; the consistency check now verifies six version strings, the Last Updated date and the What's new heading on every push.
-- v1.6.0 added the [case-by-case index of official interpretations](docs/解釋彙編逐案索引.md): all 93 cases from the DGBAS interpretation compendium (April 2018 edition) with letter numbers, gist and the differences against the current 2025-05-13 rules.
-- Differences are split into "already annotated in the compendium" and "changed after 2025-05-13", so old ratios are not mistaken for current rules.
-- The legal source list now links to the DGBAS full-text PDF; the index does not ship the PDF and never overrides the current rules. Full record in [CHANGELOG.md](CHANGELOG.md).
+- Aligned with the per diem rate table amended 2026-10-22 and effective 2027-01-01 (DGBAS letter 1150103387). Trips during 2026 still use the version amended 2025-10-31. The toolkit still ships no rates.
+- The [case-by-case index of official interpretations](docs/解釋彙編逐案索引.md) is rewritten for the DGBAS compendium of December 2026: 91 cases, with the 20 new cases marked, plus the 22 cases no longer included and the 3 cases whose answers differ from the April 2018 edition.
+- The [case guidance](docs/延返與個案指引.md) adds the direction of the December 2026 interpretations. SKILL.md gains four rate-filling rules: dates outside a listed city's period, switching tables across years, rounding up the total, and Tokyo meaning Tokyo Metropolis. The toolkit's rounding of the total differs in part from Note 4 of the rate table; see SKILL.md.
+- The reimbursement rules themselves are unchanged, so the calculation is unchanged. Full record in [CHANGELOG.md](CHANGELOG.md).
 
 ## Format Sources
 
