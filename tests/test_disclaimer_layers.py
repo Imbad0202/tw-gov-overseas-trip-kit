@@ -17,7 +17,7 @@ def test_citations_lock_versions():
     txt = (BASE / "CITATIONS.md").read_text(encoding="utf-8")
     assert "114.05.13" in txt or "114年5月13日" in txt   # 報支要點版本
     assert "1140101390" in txt                            # 報支要點文號
-    assert "1140103430" in txt                            # 日支表文號
+    assert "1150103387" in txt                            # 日支表文號
 
 
 def test_provenance_from_scratch():
