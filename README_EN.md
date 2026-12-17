@@ -16,7 +16,7 @@ Document generation toolkit for Taiwan government overseas trip reports, aligned
 
 - Aligned with the per diem rate table amended 2026-10-22 and effective 2027-01-01 (DGBAS letter 1150103387). Trips during 2026 still use the version amended 2025-10-31. The toolkit still ships no rates.
 - The [case-by-case index of official interpretations](docs/解釋彙編逐案索引.md) is rewritten for the DGBAS compendium of December 2026: 91 cases, with the 20 new cases marked, plus the 22 cases no longer included and the 3 cases whose answers differ from the April 2018 edition.
-- The [case guidance](docs/延返與個案指引.md) adds the direction of the December 2026 interpretations. SKILL.md gains four rate-filling rules: dates outside a listed city's period, switching tables across years, rounding of the total, and Tokyo meaning Tokyo Metropolis.
+- The [case guidance](docs/延返與個案指引.md) adds the direction of the December 2026 interpretations. SKILL.md gains four rate-filling rules: dates outside a listed city's period, switching tables across years, rounding up the total, and Tokyo meaning Tokyo Metropolis. The toolkit's rounding of the total differs in part from Note 4 of the rate table; see SKILL.md.
 - The reimbursement rules themselves are unchanged, so the calculation is unchanged. Full record in [CHANGELOG.md](CHANGELOG.md).
 
 ## Format Sources
