@@ -25,7 +25,7 @@ Document generation toolkit for Taiwan government overseas trip reports, aligned
 |---|---|---|
 | Executive Yuan Overseas Trip Report Processing Guidelines | Appendix I/II (2018-06-20) | Primary report format |
 | Overseas Travel Expense Reimbursement Rules | Amended 2025-05-13, effective 2026-01-01 (Order 1140101390) | Expense calculation rules |
-| Daily Subsistence Allowance Table | Amended 2025-10-31, effective 2026-01-01 (Order 1140103430) | DSA base rates — **not built-in; user-supplied** |
+| Daily Subsistence Allowance Table | Amended 2026-10-22, effective 2027-01-01 (Order 1150103387); trips in 2026 still use the 2025-10-31 version | DSA base rates — **not built-in; user-supplied** |
 
 Full legal source list: [docs/sources/README.md](docs/sources/README.md)
 
