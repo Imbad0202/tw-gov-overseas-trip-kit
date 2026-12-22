@@ -40,6 +40,59 @@ def test_private_early_departure_does_not_consume_approved_days():
     assert [s["amount_usd"] for s in result["per_segment"]] == [0, 100, 100, 0]
 
 
+def test_private_early_departure_reminder_names_both_fields():
+    # 只填核准起日會報錯，所以同一則提醒要把兩個欄位都講出來
+    inputs = {"segments": [
+        {"date": "2027-01-01", "per_diem_base": 100, "reimbursable": False, "exclusion_reason": "因私提前出國"},
+        {"date": "2027-01-02", "per_diem_base": 100}]}
+    data = {"agency": {"full_name": "示範"}, "per_diem_inputs": inputs}
+
+    def reminders():
+        return [w for w in validate_finance(data) if "因私提前出國" in w]
+
+    [reminder] = reminders()
+    assert "approved_start_date" in reminder and "approved_days" in reminder
+    inputs["approved_start_date"] = "2027-01-02"
+    with pytest.raises(ValueError, match="approved_days"):
+        validate_finance(data)
+    inputs["approved_days"] = 1
+    assert reminders() == []
+
+
+def test_excluded_days_do_not_show_conditions_that_were_not_applied(tmp_path):
+    day = {"per_diem_base": 100, "approved_extension": True}
+    data = {"agency": {"full_name": "示範"}, "per_diem_inputs": {
+        "approved_start_date": "2027-01-02", "approved_days": 1, "segments": [
+            {**day, "date": "2027-01-01"},  # 早於核准起日
+            {"date": "2027-01-02", "per_diem_base": 100},
+            {**day, "date": "2027-01-03"},
+            {**day, "date": "2027-01-04", "is_return_day": True, "day_index_same_place": 31, "reduction_exempt": True,
+             "reimbursable": False, "exclusion_reason": "只核准延期返國"}]}}
+    out = tmp_path / "finance.xlsx"
+    render_finance_xlsx(data, out)
+    wb = openpyxl.load_workbook(out)
+    conditions = [wb.active[f"E{row}"].value for row in range(3, 7)]
+    assert conditions == ["自理膳宿", "自理膳宿", "自理膳宿；延返生活費已核准", "自理膳宿"]
+    wb.close()
+
+
+@pytest.mark.parametrize("day, counted", [
+    ({}, False),  # 超出核准日數，自動排除
+    ({"reimbursable": False, "exclusion_reason": "只核准延期返國"}, False),
+    ({"approved_extension": True}, True),
+])
+def test_daily_reminders_only_cover_days_that_are_counted(day, counted):
+    def warnings(**last_day):
+        return "\n".join(validate_finance({"agency": {"full_name": "示範"}, "per_diem_inputs": {
+            "approved_days": 1, "segments": [
+                {"date": "2027-01-01", "per_diem_base": 100},
+                {"date": "2027-01-02", "per_diem_base": 100, "is_return_day": True, **last_day, **day}]}}))
+
+    assert ("返國日與供膳宿" in warnings(host_provided="lodging_only")) is counted
+    assert ("津貼達日支10%" in warnings(host_provided="lodging_only", cash_allowance_usd=10)) is counted
+    assert ("per_diem_base 為 0" in warnings(per_diem_base=0)) is counted
+
+
 def test_manual_case_can_keep_facts_on_an_excluded_day():
     data = [{"per_diem_base": 100, "cash_allowance_usd": 5,
              "reimbursable": False, "exclusion_reason": "改由人工核定完整金額"}]

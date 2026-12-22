@@ -54,14 +54,14 @@
               "day_index_same_place": {"type": "integer", "default": 1, "minimum": 1,
                 "description": "P1-2：同一地點駐留第幾日（遞減用，第十一點）。**未填預設第1日（不遞減）**。長駐案件（逾30日）承辦須逐日填入正確日序，否則遞減將不生效，計算結果偏高。"},
               "reduction_exempt": {"type": "boolean", "default": false,
-                "description": "P1-2：國際會議/紅色警示/籌設使領館 → 不適用遞減（第十一點除外）"},
+                "description": "P1-2：第十一點不適用遞減的三種情形，符合其一並經承辦人工認定才設 true：(1) 代表政府出席國際會議或談判；(2) 奉派赴外交部認定之國外旅遊紅色警示地區；(3) 籌開使領館、代表處或辦事處。只是參加國際會議、並非代表政府出席，不能依第一種情形豁免。工具不驗證原因。"},
               "approved_extension": {"type": "boolean", "default": false,
-                "description": "P1-5/B-5：延返經核准（患病/意外/不可歸責事由），超出核准日數仍可報（第三、十二點）"}
+                "description": "P1-5/B-5：延返期間的「生活費」已核准可報支才設 true（第十二點：因患病或意外事故阻滯，提出確實證明並經機關首長核准）。只核准延期返國（第三點）或核給公假的不算，該日改設 reimbursable=false 並填 exclusion_reason。只對超出 approved_days 的日期有作用，不覆蓋 reimbursable=false。"}
             }
           }
         },
         "approved_start_date": {"type": "string", "format": "date",
-          "description": "核准出差起日；因私提前出國須另填，並搭配 approved_days。未填以首筆日期起算。"},
+          "description": "核准出差起日；因私提前出國須填，且必須同時填 approved_days，只填本欄會報錯。未填以首筆日期起算。"},
         "approved_days": {"type": "integer", "minimum": 0,
           "description": "從 approved_start_date（未填則首筆日期）起算的核准日曆日數；缺日期不縮短期間。未填不限制，不等同已核准。"},
         "manual_items": {
