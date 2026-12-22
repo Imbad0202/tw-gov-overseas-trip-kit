@@ -10,7 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### 變更
 - SKILL.md〈啟動流程〉改用 `python -m tripkit init`／`validate`／`render`，取代手寫 Python 範例。舊範例只驗行程資料，沒驗經費資料，且把產出檔寫在 `.gitignore` 未排除的專案根目錄；新流程輸出到已排除的 `output/`。
-- SKILL.md〈啟動流程〉補明：範例摘要與本文是示範內容，要替換或刪除；經費逐日資料的首末日期須與行程一致；以 Python 呼叫時要處理驗證函式回傳的提醒。
+- SKILL.md〈啟動流程〉補明：產報告書前須以合格摘要替換示範摘要，示範本文與其他示範欄位須替換或刪除；有經費逐日資料時，首末日期須與行程一致；以 Python 呼叫時要處理驗證函式回傳的提醒。
 - SKILL.md 引導使用者提供出差素材，由固定台詞改為依本文缺漏章節列出對應素材；代填日支數額的回報規則改為適用任何 AI 工具。
 - SKILL.md 行前手冊範例改用 `tripkit render`，LibreOffice 轉 PDF 範例加上 `--outdir`，產出檔都留在已排除的 `output/`。
 - SKILL.md〈輸入 schema 路徑〉補列 `schema/flight-options.schema.json`。
