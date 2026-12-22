@@ -1,10 +1,10 @@
 # tw-gov-overseas-trip-kit
 
-[![Version](https://img.shields.io/badge/version-v1.7.0-blue)](https://github.com/Imbad0202/tw-gov-overseas-trip-kit/releases)
+[![Version](https://img.shields.io/badge/version-v1.7.1-blue)](https://github.com/Imbad0202/tw-gov-overseas-trip-kit/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Sponsor](https://img.shields.io/badge/sponsor-Buy%20Me%20a%20Coffee-orange?logo=buy-me-a-coffee)](https://buymeacoffee.com/crucify020v)
 
-**Last Updated**: 2026-12-17
+**Last Updated**: 2026-12-22
 
 台灣公務機關出國報告文件產生工具，對齊**行政院出國報告綜合處理要點附件一／二**格式，並援引**國外出差旅費報支要點**（114.05.13 修正、115.01.01 生效）計算規則。
 
@@ -12,12 +12,13 @@
 
 ---
 
-## What's new in v1.7.0
+## What's new in v1.7.1
 
-- 對齊生活費日支數額表 115.10.22 修正、116.01.01 生效版（院授主預字第1150103387號函）；115 年內出差仍用 114.10.31 修正版。工具仍不內建數額。
-- [解釋彙編逐案索引](docs/解釋彙編逐案索引.md)改依主計總處 115 年 12 月版重寫：91 案，標出新增 20 案，另列與 107.4 修編相比未再收錄的 22 案與答復方向不同的 3 案。
-- [延返與個案指引](docs/延返與個案指引.md)各區補上 115.12 版函釋方向；SKILL.md 填值原則補表列期間外、跨年度換版、總計進位與東京都四條；工具的總計進位算法與數額表附註 4 不完全相同，詳見 SKILL.md。
-- 報支要點本文未修正，計算規則不變。完整紀錄見 [CHANGELOG.md](CHANGELOG.md)。
+- SKILL.md〈啟動流程〉改用 `python -m tripkit init`／`validate`／`render`，不必自己寫 Python。
+- 延返說明分清楚兩件事：核准延期返國，不等於延返期間生活費可以報支。`approved_extension` 只在生活費已核准報支時填 true。**舊檔已填 true 的日子請逐筆重新確認。**
+- 因私提前出國須同時填 `approved_start_date` 與 `approved_days`，提醒與說明已補齊。
+- 不列日支的日子，經費表不再顯示沒有套用的計算條件，檢查時也不再對這些日子發出不相干的提醒。
+- 日支計算規則不變。完整紀錄與已知問題見 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 三步跑出第一份文件
 
@@ -163,7 +164,7 @@ python -m tripkit flights --input data/my-trip/flight-options.json --out output/
 python -m pip install -e ".[dev]"
 python -m pytest -q
 python -m pip wheel . --no-deps --wheel-dir dist
-python scripts/check_wheel.py dist/tw_gov_overseas_trip_kit-1.7.0-py3-none-any.whl
+python scripts/check_wheel.py dist/tw_gov_overseas_trip_kit-1.7.1-py3-none-any.whl
 ```
 
 CI 在 Python 3.10 / 3.13 跑測試，另驗證安裝 wheel 後在專案外產出全部五種文件，避免漏打包樣板或範例。
