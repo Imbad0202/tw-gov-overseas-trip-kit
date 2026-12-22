@@ -92,12 +92,11 @@ python -m tripkit render --trip data/my-trip/trip.json --finance data/my-trip/fi
 
 ### 產生與列印
 
-```python
-from render.render_html import render_html
-render_html(trip, "handbook.html")
+```bash
+python -m tripkit render --trip data/my-agency/trip.json --outputs handbook --out output/my-agency
 ```
 
-產出為單一 self-contained HTML（內嵌樣式、無外部字型或 CDN，可離線開啟）。瀏覽器開啟後 `cmd+P`（macOS）／`Ctrl+P`（Windows）即可列印或另存 PDF；樣式已設定 A4 版面與分頁，列印時自動避免區塊被切斷。
+產出的 `pre_trip.html` 為單一 self-contained HTML（內嵌樣式、無外部字型或 CDN，可離線開啟）。瀏覽器開啟後 `cmd+P`（macOS）／`Ctrl+P`（Windows）即可列印或另存 PDF；樣式已設定 A4 版面與分頁，列印時自動避免區塊被切斷。
 
 格式不限定固定版面：政府訪問團、外交行程等較複雜的多日多段行程，靠 `itinerary` 的逐日結構承載，機關按需填入需要的區塊即可。
 
@@ -176,7 +175,7 @@ schema/flight-options.schema.json ← 航班候選（`tripkit flights` 的輸入
 - **目的**：行前計畫、邀請函、簽辦核准文件、出國計畫表所載目的。
 - **心得及建議**：使用者的觀察、收穫、可供機關研辦的具體建議（逐項分列；倘無建議寫「無」）。
 
-引導時依本文還缺哪幾章，向使用者列出上面對應的素材，並說明只填基本資訊時本文會是空白骨架。
+引導時依本文還缺哪幾章，向使用者列出上面對應的素材，並說明報告書一定要有合格的摘要；摘要合格但本文未備妥時，只能產出待補的骨架。
 
 **本工具不提供逐字稿錄製／轉錄功能**——逐字稿／筆記由使用者自行準備並提供。
 
@@ -223,13 +222,13 @@ python -m tripkit init --directory data/my-agency
 **步驟四：驗證後產生**
 
 ```bash
-python -m tripkit validate --trip data/my-agency/trip.json --finance data/my-agency/finance.json
+python -m tripkit validate --trip data/my-agency/trip.json --finance data/my-agency/finance.json --outputs report review finance handbook
 python -m tripkit render --trip data/my-agency/trip.json --finance data/my-agency/finance.json --outputs report review finance handbook --out output/my-agency
 ```
 
-`report.docx` 的本文由 `report_content` 帶入；本文尚未備妥時加 `--allow-incomplete-report`（摘要仍檢核），未填章節保留撰寫提示，在 Word 補齊、核閱後再轉 PDF 送核。
+`report.docx` 的本文由 `report_content` 帶入；本文尚未備妥時，兩條指令都加 `--allow-incomplete-report`（摘要仍檢核），未填章節保留撰寫提示，在 Word 補齊、核閱後再轉 PDF 送核。
 
-要在自己的 Python 程式裡呼叫時，先用 `tripkit.validation` 的 `validate_trip`／`validate_finance`／`validate_pair` 驗證（要產報告時用 `validate_trip(trip, report=True)`，只要骨架才加 `allow_incomplete_report=True`；自行用 `jsonschema` 驗時要帶 `FormatChecker()`，否則日期格式不會被檢查），再呼叫〈輸出文件用途〉表中的函式；`render.*` 本身不做完整資料驗證。
+要在自己的 Python 程式裡產出報告書、審核表、手冊或經費表時，先用 `tripkit.validation` 的 `validate_trip`（行程資料）、`validate_finance`（經費資料）驗證，兩份都有時再加 `validate_pair`（要產報告時用 `validate_trip(trip, report=True)`，只要骨架才加 `allow_incomplete_report=True`；自行用 `jsonschema` 驗時要帶 `FormatChecker()`，否則日期格式不會被檢查），再呼叫〈輸出文件用途〉表中的函式；`render.*` 本身不做完整資料驗證。航班比較的驗證與排序步驟不同，請直接用 `tripkit flights`。
 
 ---
 
@@ -377,7 +376,7 @@ Claude Code 會嘗試取得當年度數額，填入後請確認：
 
 該指引按 A–H 八區組織，每題以「**方向 → 需向官方確認的點 → 工具端如何反映**」呈現。定位是**方向性參考，非個案認定**：只講「往哪個方向想、該確認什麼」，不下結論、不給可照抄金額比例，凡個案認定一律導回主計總處與貴機關核定。
 
-要查主計總處歷年函釋與主計長信箱答復的個案，用 **[docs/解釋彙編逐案索引.md](docs/解釋彙編逐案索引.md)**：依要點各點編號列出 115 年 12 月版《解釋彙編》全部 91 案，附函釋文號、要旨與備註，並列出與 107.4 修編相比未再收錄與答復方向不同的案子。115.12 版案號與舊版不同。本文以版次與案號簡引，文號見逐案索引；對外正式引用時寫版次與文號；索引只列刊物出處、沒有文號的案子（例如 3-1），依索引所載的年月、期別與欄名引用，不自行補造文號。彙編本身不是法規，不覆蓋現行條文。
+要查主計總處歷年函釋與主計長信箱答復的個案，用 **[docs/解釋彙編逐案索引.md](docs/解釋彙編逐案索引.md)**：依要點各點編號列出 115 年 12 月版《解釋彙編》全部 91 案，附函釋文號、要旨與備註，並列出與 107.4 修編相比未再收錄與答復方向不同的案子。115.12 版案號與舊版不同。本文以版次與案號簡引，文號見逐案索引；對外正式引用時寫版次與文號；索引沒有列文號的案子（例如 2-1、3-1），依索引所載的機關、日期、刊物期別或信箱名稱引用，不自行補造缺少的資訊。彙編本身不是法規，不覆蓋現行條文。
 
 以延後返國為例，要分開看兩件事。延期返國本身依要點第 3 點，除有不可歸責於出差人員的事由外，須事先經機關首長核准。因阻滯致超出預定出差日數時，延返期間能否報支生活費看第 12 點：因患病或意外事故阻滯、提出確實證明並經機關首長核准者，得按日報支；班機問題等個案見上開指引 F 區（115.12 版解釋彙編 12-2）。旺季訂不到票不屬患病或意外事故，延返期間不得報支生活費，即使核給公假也一樣（115.12 版解釋彙編 3-1）。工具端只在延返期間的生活費經核准可報支時，才於該日 `segment` 設 `approved_extension: true`；只核准延期返國或核給公假、生活費不得報支的，不設這個旗標，並在該日設 `reimbursable: false` 與 `exclusion_reason`；未填 `approved_days` 時，只是不設旗標並不會排除該日日支（見〈計算器 scope 邊界〉一節與 `calc.per_diem` 之 `approved_days` / `approved_extension`）。詳見上開指引。
 
@@ -397,11 +396,11 @@ Claude Code 會嘗試取得當年度數額，填入後請確認：
 **方式二：LibreOffice 命令列轉換（自動化腳本適用）**
 
 ```bash
-libreoffice --headless --convert-to pdf report.docx
-libreoffice --headless --convert-to pdf review_table.docx
+libreoffice --headless --convert-to pdf --outdir output/my-agency output/my-agency/report.docx
+libreoffice --headless --convert-to pdf --outdir output/my-agency output/my-agency/review_table.docx
 ```
 
-需先安裝 LibreOffice（`brew install --cask libreoffice` 或官網下載）。轉出的 PDF 與 `.docx` 同目錄。
+需先安裝 LibreOffice（`brew install --cask libreoffice` 或官網下載）。`--outdir` 讓 PDF 與 `.docx` 放在同一個資料夾；不指定時 PDF 會存到目前所在的資料夾，可能落在 Git 未排除的位置。
 
 **注意**：PDF 送核後，原 `.docx` 建議留存備查，勿刪除（若補正需重新產 PDF）。
 
