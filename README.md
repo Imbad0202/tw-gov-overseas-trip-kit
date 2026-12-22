@@ -15,9 +15,9 @@
 ## What's new in v1.7.1
 
 - SKILL.md〈啟動流程〉改用 `python -m tripkit init`／`validate`／`render`，不必自己寫 Python。
-- 延返說明分清楚兩件事：核准延期返國，不等於延返期間生活費可以報支。`approved_extension` 只在生活費已核准報支時填 true。**舊檔已填 true 的日子請逐筆重新確認。**
+- 延返說明分清楚兩件事：核准延期返國，不等於延返期間生活費可以報支。`approved_extension` 只在生活費已核准報支時填 true。**舊檔已填 true 的日子請逐筆重新確認**；生活費未核准報支的，改填 `reimbursable: false` 與 `exclusion_reason`。
 - 因私提前出國須同時填 `approved_start_date` 與 `approved_days`，提醒與說明已補齊。
-- 不列日支的日子，經費表不再顯示沒有套用的計算條件，檢查時也不再對這些日子發出不相干的提醒。
+- 不列日支的日子，經費表不再顯示沒有套用的計算條件，檢查時也不再對這些日子提醒基準額為 0、高額津貼或返國日併用。
 - 日支計算規則不變。完整紀錄與已知問題見 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 三步跑出第一份文件

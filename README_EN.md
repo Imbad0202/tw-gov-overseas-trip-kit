@@ -15,9 +15,9 @@ Document generation toolkit for Taiwan government overseas trip reports, aligned
 ## What's new in v1.7.1
 
 - The getting-started steps in SKILL.md now use `python -m tripkit init` / `validate` / `render`, so no hand-written Python is needed.
-- Approval to return late does not mean living expenses for the extra days can be claimed. Set `approved_extension` to true only when those living expenses are approved. **If an existing file already has it set to true, please recheck each of those days.**
+- Approval to return late does not mean living expenses for the extra days can be claimed. Set `approved_extension` to true only when those living expenses are approved. **If an existing file already has it set to true, please recheck each of those days.** Where living expenses were not approved, use `reimbursable: false` and `exclusion_reason` instead.
 - An early private departure needs both `approved_start_date` and `approved_days`; the reminder and the documentation now say so.
-- For days with no per diem, the finance sheet no longer lists conditions that were not applied, and validation no longer raises unrelated reminders.
+- For days with no per diem, the finance sheet no longer lists conditions that were not applied, and validation no longer raises the zero-rate, high-allowance and return-day reminders for them.
 - The per diem calculation is unchanged. See [CHANGELOG.md](CHANGELOG.md) for the full record and known issues.
 
 ## Format Sources
