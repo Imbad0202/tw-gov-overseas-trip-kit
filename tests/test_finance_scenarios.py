@@ -59,15 +59,22 @@ def test_private_early_departure_reminder_names_both_fields():
     assert reminders() == []
 
 
-def test_excluded_day_is_not_labelled_as_approved_extension(tmp_path):
+def test_excluded_days_do_not_show_conditions_that_were_not_applied(tmp_path):
     day = {"per_diem_base": 100, "approved_extension": True}
+    data = {"agency": {"full_name": "示範"}, "per_diem_inputs": {
+        "approved_start_date": "2027-01-02", "approved_days": 1, "segments": [
+            {**day, "date": "2027-01-01"},  # 早於核准起日
+            {"date": "2027-01-02", "per_diem_base": 100},
+            {**day, "date": "2027-01-03"},
+            {**day, "date": "2027-01-04", "is_return_day": True, "host_provided": "lodging_only",
+             "reimbursable": False, "exclusion_reason": "只核准延期返國"}]}}
+    assert not [w for w in validate_finance(data) if "返國日與供膳宿" in w]
     out = tmp_path / "finance.xlsx"
-    render_finance_xlsx({"agency": {"full_name": "示範"}, "per_diem_inputs": {"approved_days": 0, "segments": [
-        {**day, "date": "2027-01-01"},
-        {**day, "date": "2027-01-02", "reimbursable": False, "exclusion_reason": "只核准延期返國"}]}}, out)
+    render_finance_xlsx(data, out)
     wb = openpyxl.load_workbook(out)
-    assert "延返生活費已核准" in wb.active["E3"].value
-    assert "延返生活費已核准" not in wb.active["E4"].value
+    conditions = [wb.active[f"E{row}"].value for row in range(3, 7)]
+    assert ["延返生活費已核准" in c for c in conditions] == [False, False, True, False]
+    assert "返國日" not in conditions[3]
     wb.close()
 
 

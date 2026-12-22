@@ -188,5 +188,5 @@ def test_no_hardcoded_agency(tmp_path):
         "title": mark, "summary_rows": [row, {**row, "price": mark}], "candidates": candidates,
         "advisories_by_candidate": {"A": [mark]}, "footer": mark,
     })
-    golden = Path("tests/golden/flight_options_neutral.html").read_text(encoding="utf-8")
+    golden = (Path(__file__).parent / "golden/flight_options_neutral.html").read_text(encoding="utf-8")
     assert html.replace("><", ">\n<") + "\n" == golden

@@ -54,7 +54,7 @@
               "day_index_same_place": {"type": "integer", "default": 1, "minimum": 1,
                 "description": "P1-2：同一地點駐留第幾日（遞減用，第十一點）。**未填預設第1日（不遞減）**。長駐案件（逾30日）承辦須逐日填入正確日序，否則遞減將不生效，計算結果偏高。"},
               "reduction_exempt": {"type": "boolean", "default": false,
-                "description": "P1-2：第十一點不適用遞減的三種情形，符合其一並經承辦人工認定才設 true：(1) 代表政府出席國際會議或談判；(2) 奉派赴外交部認定之國外旅遊紅色警示地區；(3) 籌開使領館、代表處或辦事處。只是參加國際會議、並非代表政府出席，不適用。工具不驗證原因。"},
+                "description": "P1-2：第十一點不適用遞減的三種情形，符合其一並經承辦人工認定才設 true：(1) 代表政府出席國際會議或談判；(2) 奉派赴外交部認定之國外旅遊紅色警示地區；(3) 籌開使領館、代表處或辦事處。只是參加國際會議、並非代表政府出席，不能依第一種情形豁免。工具不驗證原因。"},
               "approved_extension": {"type": "boolean", "default": false,
                 "description": "P1-5/B-5：延返期間的「生活費」已核准可報支才設 true（第十二點：因患病或意外事故阻滯，提出確實證明並經機關首長核准）。只核准延期返國（第三點）或核給公假的不算，該日改設 reimbursable=false 並填 exclusion_reason。只對超出 approved_days 的日期有作用，不覆蓋 reimbursable=false。"}
             }

@@ -69,7 +69,7 @@ def validate_finance(data):
                           approved_start_date=inputs.get("approved_start_date"))
     warnings = []
     if segments and inputs.get("approved_days") is None:
-        warnings.append("未填 approved_days：不會自動排除未核准延返日，請核對核准期間")
+        warnings.append("未填 approved_days：不會自動排除超出核准期間、生活費未核准報支的日子，請核對核准期間")
     if segments and not segments[0].get("reimbursable", True) and not inputs.get("approved_start_date"):
         warnings.append("首日不列日支：如為因私提前出國，請同時填 approved_start_date（核准起日）與 approved_days（核准日數），避免核准期間提前起算")
     if any(not seg.get("rate_source") for seg in segments):
@@ -91,7 +91,7 @@ def validate_finance(data):
             raise ValueError("$.per_diem_inputs.segments: 單趟僅最後一筆可標返國日；多趟請分檔")
         if not returns:
             warnings.append("未標返國當日；如為完整出差請核對末日，部分期間試算可省略")
-        if any(seg.get("is_return_day") and (seg.get("host_provided", "none") != "none"
+        if any(seg.get("reimbursable", True) and seg.get("is_return_day") and (seg.get("host_provided", "none") != "none"
                 or seg.get("cash_allowance_usd") or seg.get("day_index_same_place", 1) > 30)
                for seg in segments):
             warnings.append("返國日與供膳宿／津貼／長駐併用：現模型先取30%再乘遞減，請人工覆核，非個案認定")

@@ -94,7 +94,7 @@ See the [coverage matrix](docs/情境覆蓋表.md), [case guidance](docs/延返�
 
 - Each dated segment represents one day; dates must be ordered and unique, including multi-city travel.
 - `reimbursable: false` plus `exclusion_reason` excludes private or non-claim days while retaining their dates and original rates.
-- `approved_days` counts calendar days from `approved_start_date` (the first segment by default), including missing days. Set the approval start explicitly for an early private departure. If omitted, it does not restrict reimbursement. Set `approved_extension` only for extra days whose living expenses are approved for reimbursement; approval to return late is not enough.
+- `approved_days` counts calendar days from `approved_start_date` (the first segment by default), including missing days. If `approved_days` is omitted, no approval limit applies. For an early private departure, set both `approved_start_date` and `approved_days`; the start date alone is rejected. Set `approved_extension` only for days beyond `approved_days` whose living expenses are approved for reimbursement. Approval to return late is not enough: exclude those days with `reimbursable: false`.
 - Daily rates and `rate_source` are user-supplied. Meal provision and allowances must reflect actual arrangements.
 - Long stays retain the existing 30/90-day model; calendar-month boundaries and combinations need manual review.
 - `manual_items` contains USD planning amounts only. Currency conversion, actual lodging adjustments, group allocations, eligibility, advances and final TWD reimbursement remain manual.

@@ -95,7 +95,7 @@ def compute_trip_per_diem(segments, manual_items=None, approved_days=None, *, ap
     """累計逐日日支及人工美元項目。
 
     approved_days 以 approved_start_date（未填用首日）起的日曆日計。
-    漏列日期不會把延返擠進核准期間；因私提前出國須另填核准起日。
+    漏列日期不會把延返擠進核准期間；因私提前出國須同時填核准起日與 approved_days。
     reimbursable=False 排除私人／不報支日；approved_extension 不會覆蓋這個明示排除。
     """
     segments = list(segments)
@@ -128,7 +128,7 @@ def compute_trip_per_diem(segments, manual_items=None, approved_days=None, *, ap
             reason = "早於核准出差期間，不列日支"
         elif (approved_days is not None and day_offset >= approved_days
               and not seg.get("approved_extension", False)):
-            reason = "超出核准日數，不得報支（第三點）"
+            reason = "超出核准日數，且未標示延返生活費已核准（第三、十二點），不列日支"
         amt = Decimal(0)
         if not reason:
             amt = _daily_decimal(
@@ -139,7 +139,7 @@ def compute_trip_per_diem(segments, manual_items=None, approved_days=None, *, ap
             factor = long_stay_factor(seg.get("day_index_same_place", 1),
                                       exempt=seg.get("reduction_exempt", False))
             amt *= Decimal(str(factor))
-        row = {**seg, "amount_usd": float(amt)}
+        row = {**seg, "amount_usd": float(amt), "excluded": bool(reason)}
         if reason:
             row["note"] = "；".join(filter(None, [seg.get("note"), reason]))
         else:
