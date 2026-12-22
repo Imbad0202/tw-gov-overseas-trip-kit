@@ -71,7 +71,7 @@ def validate_finance(data):
     if segments and inputs.get("approved_days") is None:
         warnings.append("未填 approved_days：不會自動排除未核准延返日，請核對核准期間")
     if segments and not segments[0].get("reimbursable", True) and not inputs.get("approved_start_date"):
-        warnings.append("首日不列日支：如為因私提前出國，請另填 approved_start_date，避免核准期間提前起算")
+        warnings.append("首日不列日支：如為因私提前出國，請同時填 approved_start_date（核准起日）與 approved_days（核准日數），避免核准期間提前起算")
     if any(not seg.get("rate_source") for seg in segments):
         warnings.append("部分日支未填 rate_source：請核對適用年度、城市／季節的官方數額並記錄來源")
     if any(seg["per_diem_base"] == 0 and seg.get("reimbursable", True) for seg in segments):

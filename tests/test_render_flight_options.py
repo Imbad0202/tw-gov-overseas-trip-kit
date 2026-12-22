@@ -3,6 +3,8 @@
 只排序不顯分數、含票務代理免責、跨日 +1 標記、URL scheme allowlist、
 無 inline 小字、無寫死機構（通用工具）。
 """
+from pathlib import Path
+
 from render.render_flight_options import render_flight_options
 
 
@@ -164,7 +166,27 @@ def test_bare_business_cabin_shows_pending_label(tmp_path):
 
 
 def test_no_hardcoded_agency(tmp_path):
-    """通用工具：輸出不含寫死機構/品牌字眼（換 data 即換、無機構痕跡）。"""
-    html = _render(tmp_path, _data())
-    for token in ("HEEACT", "高教", "評鑑", "特約旅行社", "#0050A0"):
-        assert token not in html
+    """通用工具：輸入值全換成佔位符後，整頁須與標準檔相同，寫死任何機關名或品牌色都會不符。
+
+    改了通用文字或樣式時，逐行確認差異不含特定機關，再更新標準檔。
+    """
+    mark = "◇"
+    leg = dict.fromkeys(("flight_no", "route", "dep_time", "arr_time"), mark)
+    next_day = {**leg, "overnight": True, "dep_next_day": True, "arr_next_day": True}
+    base = {"legs": [leg], "operating_carrier": mark, "flight_date": mark, "pros": [mark],
+            "cons": [mark], "decision_note": mark, "queried_date": mark}
+    cabins = ("economy", "premium_economy", "business_with_eligibility",
+              "first_with_eligibility", "business", "first", None)
+    candidates = [{**base, "cabin": cabin} for cabin in cabins]
+    candidates[0].update(source_url=f"https://{mark}", legs=[leg, next_day])
+    candidates[1].update(source_url=mark, incomplete=True)
+    candidates[2].update(legs=[])
+    candidates[3].update(source_url=f"https://{mark}", queried_date=None)
+    candidates.append({"legs": [{}], "source_url": mark})  # 欄位沒填時的預設文字
+    row = dict.fromkeys(("label", "transfers", "earliest_dep", "latest_arr", "total_duration"), mark)
+    html = _render(tmp_path, {
+        "title": mark, "summary_rows": [row, {**row, "price": mark}], "candidates": candidates,
+        "advisories_by_candidate": {"A": [mark]}, "footer": mark,
+    })
+    golden = Path("tests/golden/flight_options_neutral.html").read_text(encoding="utf-8")
+    assert html.replace("><", ">\n<") + "\n" == golden

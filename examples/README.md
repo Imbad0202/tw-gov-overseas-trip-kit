@@ -68,7 +68,7 @@ python -m tripkit init --directory data/my-trip
 | 返國日 | `is_return_day: true`；單趟僅末日，勿混同機上歇夜 |
 | 私人／不報支日 | `reimbursable: false`＋`exclusion_reason`，保留日期與原基準額 |
 | 未核准延返 | 設 `approved_days`；從核准起日（`approved_start_date`，預設首筆日期）起算，超期自動歸零 |
-| 已核准延返 | 當日填 `approved_extension: true`，`note` 記核定依據 |
+| 延返且生活費已核准報支 | 當日填 `approved_extension: true`，`note` 記核定依據；只核准延期返國或核給公假的不算，改填 `reimbursable: false`＋`exclusion_reason` |
 | 長駐 | 人工填 `day_index_same_place`，確認 30/90 日模型是否適合案件；豁免另填 `reduction_exempt` |
 
 `manual_items` 僅收美元；機票、保險、退款等需人工判斷後填 `amount_usd`。原幣金額／匯率／憑證記於 `note`。完整情境與不支援範圍見[情境覆蓋表](../docs/情境覆蓋表.md)。

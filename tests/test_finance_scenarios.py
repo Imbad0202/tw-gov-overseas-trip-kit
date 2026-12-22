@@ -40,6 +40,37 @@ def test_private_early_departure_does_not_consume_approved_days():
     assert [s["amount_usd"] for s in result["per_segment"]] == [0, 100, 100, 0]
 
 
+def test_private_early_departure_reminder_names_both_fields():
+    # 只填核准起日會報錯，所以同一則提醒要把兩個欄位都講出來
+    inputs = {"segments": [
+        {"date": "2027-01-01", "per_diem_base": 100, "reimbursable": False, "exclusion_reason": "因私提前出國"},
+        {"date": "2027-01-02", "per_diem_base": 100}]}
+    data = {"agency": {"full_name": "示範"}, "per_diem_inputs": inputs}
+
+    def reminders():
+        return [w for w in validate_finance(data) if "因私提前出國" in w]
+
+    [reminder] = reminders()
+    assert "approved_start_date" in reminder and "approved_days" in reminder
+    inputs["approved_start_date"] = "2027-01-02"
+    with pytest.raises(ValueError, match="approved_days"):
+        validate_finance(data)
+    inputs["approved_days"] = 1
+    assert reminders() == []
+
+
+def test_excluded_day_is_not_labelled_as_approved_extension(tmp_path):
+    day = {"per_diem_base": 100, "approved_extension": True}
+    out = tmp_path / "finance.xlsx"
+    render_finance_xlsx({"agency": {"full_name": "示範"}, "per_diem_inputs": {"approved_days": 0, "segments": [
+        {**day, "date": "2027-01-01"},
+        {**day, "date": "2027-01-02", "reimbursable": False, "exclusion_reason": "只核准延期返國"}]}}, out)
+    wb = openpyxl.load_workbook(out)
+    assert "延返生活費已核准" in wb.active["E3"].value
+    assert "延返生活費已核准" not in wb.active["E4"].value
+    wb.close()
+
+
 def test_manual_case_can_keep_facts_on_an_excluded_day():
     data = [{"per_diem_base": 100, "cash_allowance_usd": 5,
              "reimbursable": False, "exclusion_reason": "改由人工核定完整金額"}]

@@ -41,8 +41,8 @@ def render_finance_xlsx(data: dict, out_path: str) -> None:
             conditions.append(f"同地第{seg['day_index_same_place']}日（30/90日模型）")
         if seg.get("reduction_exempt"):
             conditions.append("遞減豁免")
-        if seg.get("approved_extension"):
-            conditions.append("已核准延返")
+        if seg.get("approved_extension") and seg.get("reimbursable", True):
+            conditions.append("延返生活費已核准")
         if seg.get("cash_allowance_usd"):
             conditions.append(f"現金津貼US$ {seg['cash_allowance_usd']}")
         if seg.get("meals_not_provided"):

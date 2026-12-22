@@ -50,7 +50,7 @@ def test_long_stay_boundaries():
     assert long_stay_factor(91) == 0.70     # 第91日起 70%
 
 def test_long_stay_exempt():
-    # P1-2：國際會議/紅色警示/籌設使領館 → 不遞減（第十一點除外）
+    # P1-2：代表政府出席國際會議或談判／奉派赴紅色警示地區／籌開使領館等 → 不遞減（第十一點除外）
     assert long_stay_factor(120, exempt=True) == 1.0
 
 # --- P1-5：超出核准日數 ---
@@ -63,7 +63,7 @@ def test_exceed_approved_days_not_reimbursed():
     assert out["grand_total_usd"] == 284
 
 def test_approved_extension_still_reimbursed():
-    # P1-5/B-5：超出核准但延返經核准（患病/意外/不可歸責事由，第三、十二點）→ 仍可報
+    # P1-5/B-5：超出核准日數，但延返期間生活費已核准可報支（患病或意外事故阻滯，第十二點）→ 仍可報
     segs = [{"per_diem_base": 284},
             {"per_diem_base": 284, "approved_extension": True}]
     out = compute_trip_per_diem(segs, approved_days=1)
