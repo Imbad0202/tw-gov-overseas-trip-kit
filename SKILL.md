@@ -92,12 +92,11 @@ python -m tripkit render --trip data/my-trip/trip.json --finance data/my-trip/fi
 
 ### 產生與列印
 
-```python
-from render.render_html import render_html
-render_html(trip, "handbook.html")
+```bash
+python -m tripkit render --trip data/my-trip/trip.json --outputs handbook --out output/my-trip/handbook
 ```
 
-產出為單一 self-contained HTML（內嵌樣式、無外部字型或 CDN，可離線開啟）。瀏覽器開啟後 `cmd+P`（macOS）／`Ctrl+P`（Windows）即可列印或另存 PDF；樣式已設定 A4 版面與分頁，列印時自動避免區塊被切斷。
+產出的 `pre_trip.html` 為單一 self-contained HTML（內嵌樣式、無外部字型或 CDN，可離線開啟）。瀏覽器開啟後 `cmd+P`（macOS）／`Ctrl+P`（Windows）即可列印或另存 PDF；樣式已設定 A4 版面與分頁，列印時自動避免區塊被切斷。
 
 格式不限定固定版面：政府訪問團、外交行程等較複雜的多日多段行程，靠 `itinerary` 的逐日結構承載，機關按需填入需要的區塊即可。
 
@@ -153,9 +152,10 @@ render_html(trip, "handbook.html")
 ```
 schema/trip.schema.json          ← 報告書 / 行前手冊 / 審核表
 schema/trip-finance.schema.json  ← 經費規劃表
+schema/flight-options.schema.json ← 航班候選（`tripkit flights` 的輸入）
 ```
 
-兩者均採 JSON Schema Draft 2020-12，`additionalProperties: false`（多出欄位即 fail）。
+三者均採 JSON Schema Draft 2020-12，`additionalProperties: false`（多出欄位即 fail）。
 
 必填欄位（`trip.schema.json`）：`agency.full_name`、`traveler.name`、`trip.purpose_category`、`trip.country`、`trip.start_date`、`trip.end_date`。
 
@@ -175,7 +175,7 @@ schema/trip-finance.schema.json  ← 經費規劃表
 - **目的**：行前計畫、邀請函、簽辦核准文件、出國計畫表所載目的。
 - **心得及建議**：使用者的觀察、收穫、可供機關研辦的具體建議（逐項分列；倘無建議寫「無」）。
 
-引導方式範例：「為了讓報告本文完整，請提供你這趟出差的會議逐字稿或筆記、參訪記錄、以及你的心得與建議，我會據此撰寫『過程』與『心得及建議』章節。若只填基本資訊，本文會是空白骨架。」
+引導時依本文還缺哪幾章（`init` 範例裡的示範段落不算已備妥），向使用者列出上面對應的素材，並說明報告書一定要有合格的摘要；摘要合格但本文未備妥時，只能產出待補的骨架。
 
 **本工具不提供逐字稿錄製／轉錄功能**——逐字稿／筆記由使用者自行準備並提供。
 
@@ -187,16 +187,19 @@ schema/trip-finance.schema.json  ← 經費規劃表
 
 工具不附含任何真實機關資料。啟動時請依以下步驟帶入貴機關資料：
 
-**步驟一：複製合成範例作為起點**
+**步驟一：建立合成範例作為起點**
 
 ```bash
-cp examples/02-sample-agency.trip.json        my-agency.trip.json
-cp examples/02-sample-agency.trip-finance.json my-agency.trip-finance.json
+python -m tripkit init --directory data/my-agency
 ```
+
+產生 `trip.json`、`finance.json`、`flight-options.json`。本 repo 的 `.gitignore` 已排除 `data/`；在其他資料夾執行時，請自行確認這些檔案不會進 Git。
 
 **步驟二：替換機關欄位**
 
-開啟 `my-agency.trip.json`，將 `agency` 欄位的 `"○○部"` 改為貴機關全銜，`unit`、`head_title` 填實際值。`traveler` 填出差人員職稱與姓名。
+開啟 `data/my-agency/trip.json`，將 `agency` 欄位的 `"○○部"` 改為貴機關全銜，`unit`、`head_title` 填實際值。`traveler` 填出差人員職稱與姓名。`finance.json` 的 `agency.full_name` 要改成同一個全銜。
+
+範例的行程、摘要和 `report_content` 三章都是示範內容，要換成這趟出差的實際內容。還沒備妥的章節，先從 `report_content` 刪掉該欄位；三章都還沒有，就刪掉整個 `report_content`，否則示範段落會直接印進報告書。另請逐一核對 `report_title`、`itinerary`、`lodging`、`emergency_contacts`、`notes`、`flights`，換成實際資料；不使用或尚未確認的示範資料請刪除。
 
 ```json
 {
@@ -214,36 +217,22 @@ cp examples/02-sample-agency.trip-finance.json my-agency.trip-finance.json
 }
 ```
 
-**步驟三：填 `per_diem_base`**
+**步驟三：改逐日資料並填 `per_diem_base`**
 
-每個 `segment` 的 `per_diem_base` 填當年度官方日支基準額（美元）。填值方式詳見下一節。
+`finance.json` 的 `segments` 要依實際行程逐日重建。有逐日資料時，首末日期必須等於 `trip.json` 的 `start_date` 與 `end_date`，否則步驟四會中止。範例的返國日、核准日數、供膳宿與人工費用也要一併核對更換。
 
-**步驟四：執行產生**
+`finance.json` 每個 `segment` 的 `per_diem_base` 填當年度官方日支基準額（美元）。填值方式詳見下一節。
 
-```python
-# 請在專案根目錄（tw-gov-overseas-trip-kit/）執行
-import json, pathlib
-from jsonschema import Draft202012Validator, FormatChecker
-from calc.per_diem import compute_trip_per_diem
-from render.render_html import render_html
-from render.render_docx import render_report_docx, render_review_table_docx
-from render.render_finance_xlsx import render_finance_xlsx
+**步驟四：驗證後產生**
 
-trip = json.loads(pathlib.Path("my-agency.trip.json").read_text(encoding="utf-8"))
-fin  = json.loads(pathlib.Path("my-agency.trip-finance.json").read_text(encoding="utf-8"))
-
-# 驗證輸入：務必帶 FormatChecker，否則 schema 的 "format": "date" 不會被檢查，
-# 非法日期字串（如 2027-13-99）會被誤放（jsonschema 預設不啟用 format 檢查）。
-schema = json.loads(pathlib.Path("schema/trip.schema.json").read_text(encoding="utf-8"))
-Draft202012Validator(schema, format_checker=FormatChecker()).validate(trip)
-
-render_html(trip, "pre_trip.html")
-render_report_docx(trip, "report.docx")
-render_review_table_docx(trip, "review_table.docx")
-render_finance_xlsx(fin, "finance.xlsx")
+```bash
+python -m tripkit validate --trip data/my-agency/trip.json --finance data/my-agency/finance.json --outputs report review finance handbook
+python -m tripkit render --trip data/my-agency/trip.json --finance data/my-agency/finance.json --outputs report review finance handbook --out output/my-agency
 ```
 
-產出後，`report.docx` 可由 `report_content` 帶入本文；未填部分在 Word 補齊，核閱後再轉 PDF 送核。
+`report.docx` 的本文由 `report_content` 帶入；本文尚未備妥時，兩條指令都加 `--allow-incomplete-report`（摘要仍檢核），未填章節保留撰寫提示，在 Word 補齊、核閱後再轉 PDF 送核。
+
+要在自己的 Python 程式裡產出報告書、審核表、手冊或經費表時，先用 `tripkit.validation` 的 `validate_trip`（行程資料）、`validate_finance`（經費資料）驗證，兩份都有時再加 `validate_pair`（要產報告時用 `validate_trip(trip, report=True)`，只要骨架才加 `allow_incomplete_report=True`；自行用 `jsonschema` 驗時要帶 `FormatChecker()`，否則日期格式不會被檢查），再呼叫〈輸出文件用途〉表中的函式；`render.*` 本身不做完整資料驗證。驗證不過會丟出例外，此時應停止產出；驗證通過時各函式會回傳提醒清單（例如未標返國日），請顯示出來交承辦覆核。航班比較的驗證與排序步驟不同，請直接用 `tripkit flights`。
 
 ---
 
@@ -281,7 +270,7 @@ Claude Code 會嘗試取得當年度數額，填入後請確認：
 1. **版本年度**：Claude 取得的是哪一版（生效日）？是否涵蓋出差日期？
 2. **核銷責任**：Claude 代填的數額供起草參考，使用者**自負核銷責任**，送核前需對照原始法規頁面再確認。
 
-若 WebFetch 取不到頁面，Claude Code 應回報取不到；若取得了但無法確認數額表版本年度涵蓋出差日期，應回報無法確認。兩種情況都請使用者改走方式 A，`per_diem_base` 先留空，不以記憶或推估的數字填入。
+任何 AI 工具代填時，取不到頁面就回報取不到；取得了但無法確認數額表版本年度涵蓋出差日期，就回報無法確認。兩種情況都請使用者改走方式 A，`per_diem_base` 先留空，不以記憶或推估的數字填入。
 
 ### 填值原則（R4/R5）
 
@@ -346,7 +335,7 @@ Claude Code 會嘗試取得當年度數額，填入後請確認：
 
 **私人日、核准日數與長駐模型**
 
-`reimbursable: false` 與 `exclusion_reason` 可明示排除私人／不報支日；請保留原日期與基準額。`approved_days` 從 `approved_start_date`（未填則首筆日期）起算日曆日數，未填不限制。`approved_extension: true` 只反映延返期間生活費已核准報支的結果，只對超出 `approved_days` 的日期有作用，不會覆蓋明示排除。日期須遞增、每日一筆；同趟跨多地區仍不可同日多列日支。
+`reimbursable: false` 與 `exclusion_reason` 可明示排除私人／不報支日；請保留原日期與基準額。`approved_days` 從 `approved_start_date`（未填則首筆日期）起算日曆日數，未填不限制。填了 `approved_start_date` 就必須同時填 `approved_days`，否則計算器會報錯；核准起日與首筆日期不同時，兩者都要填。`approved_extension: true` 只反映延返期間生活費已核准報支的結果，只對超出 `approved_days` 的日期有作用，不會覆蓋明示排除。日期須遞增、每日一筆；同趟跨多地區仍不可同日多列日支。
 
 長駐採既有 30/90 日分界，**不是曆月判定器**。`day_index_same_place` 與豁免須人工確認；與返國日、供餐、津貼併用需另覆核，不以「符合精神」取代法規認定。
 
@@ -391,7 +380,7 @@ Claude Code 會嘗試取得當年度數額，填入後請確認：
 
 該指引按 A–H 八區組織，每題以「**方向 → 需向官方確認的點 → 工具端如何反映**」呈現。定位是**方向性參考，非個案認定**：只講「往哪個方向想、該確認什麼」，不下結論、不給可照抄金額比例，凡個案認定一律導回主計總處與貴機關核定。
 
-要查主計總處歷年函釋與主計長信箱答復的個案，用 **[docs/解釋彙編逐案索引.md](docs/解釋彙編逐案索引.md)**：依要點各點編號列出 115 年 12 月版《解釋彙編》全部 91 案，附函釋文號、要旨與備註，並列出與 107.4 修編相比未再收錄與答復方向不同的案子。115.12 版案號與舊版不同。本文以版次與案號簡引，文號見逐案索引；對外正式引用時寫版次與文號。彙編本身不是法規，不覆蓋現行條文。
+要查主計總處歷年函釋與主計長信箱答復的個案，用 **[docs/解釋彙編逐案索引.md](docs/解釋彙編逐案索引.md)**：依要點各點編號列出 115 年 12 月版《解釋彙編》全部 91 案，附函釋文號、要旨與備註，並列出與 107.4 修編相比未再收錄與答復方向不同的案子。115.12 版案號與舊版不同。本文以版次與案號簡引，文號見逐案索引；對外正式引用前先核對原文，寫明版次、案號、文號並附索引的備註；索引沒有列文號的案子（例如 2-1、3-1），改寫索引所載的機關、日期、刊物期別或信箱名稱，不自行補造缺少的資訊。彙編本身不是法規，不覆蓋現行條文。
 
 以延後返國為例，要分開看兩件事。延期返國本身依要點第 3 點，除有不可歸責於出差人員的事由外，須事先經機關首長核准。因阻滯致超出預定出差日數時，延返期間能否報支生活費看第 12 點：因患病或意外事故阻滯、提出確實證明並經機關首長核准者，得按日報支；班機問題等個案見上開指引 F 區（115.12 版解釋彙編 12-2）。旺季訂不到票不屬患病或意外事故，延返期間不得報支生活費，即使核給公假也一樣（115.12 版解釋彙編 3-1）。工具端只在延返期間的生活費經核准可報支時，才於該日 `segment` 設 `approved_extension: true`；只核准延期返國或核給公假、生活費不得報支的，不設這個旗標，並在該日設 `reimbursable: false` 與 `exclusion_reason`；未填 `approved_days` 時，只是不設旗標並不會排除該日日支（見〈計算器 scope 邊界〉一節與 `calc.per_diem` 之 `approved_days` / `approved_extension`）。詳見上開指引。
 
@@ -411,11 +400,11 @@ Claude Code 會嘗試取得當年度數額，填入後請確認：
 **方式二：LibreOffice 命令列轉換（自動化腳本適用）**
 
 ```bash
-libreoffice --headless --convert-to pdf report.docx
-libreoffice --headless --convert-to pdf review_table.docx
+libreoffice --headless --convert-to pdf --outdir output/my-agency output/my-agency/report.docx
+libreoffice --headless --convert-to pdf --outdir output/my-agency output/my-agency/review_table.docx
 ```
 
-需先安裝 LibreOffice（`brew install --cask libreoffice` 或官網下載）。轉出的 PDF 與 `.docx` 同目錄。
+需先安裝 LibreOffice（`brew install --cask libreoffice` 或官網下載）。`--outdir` 讓 PDF 與 `.docx` 放在同一個資料夾；不指定時 PDF 會存到目前所在的資料夾，可能落在 Git 未排除的位置。
 
 **注意**：PDF 送核後，原 `.docx` 建議留存備查，勿刪除（若補正需重新產 PDF）。
 
