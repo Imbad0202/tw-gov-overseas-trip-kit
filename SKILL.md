@@ -93,7 +93,7 @@ python -m tripkit render --trip data/my-trip/trip.json --finance data/my-trip/fi
 ### 產生與列印
 
 ```bash
-python -m tripkit render --trip data/my-agency/trip.json --outputs handbook --out output/my-agency
+python -m tripkit render --trip data/my-agency/trip.json --outputs handbook --out output/my-agency/handbook
 ```
 
 產出的 `pre_trip.html` 為單一 self-contained HTML（內嵌樣式、無外部字型或 CDN，可離線開啟）。瀏覽器開啟後 `cmd+P`（macOS）／`Ctrl+P`（Windows）即可列印或另存 PDF；樣式已設定 A4 版面與分頁，列印時自動避免區塊被切斷。
@@ -175,7 +175,7 @@ schema/flight-options.schema.json ← 航班候選（`tripkit flights` 的輸入
 - **目的**：行前計畫、邀請函、簽辦核准文件、出國計畫表所載目的。
 - **心得及建議**：使用者的觀察、收穫、可供機關研辦的具體建議（逐項分列；倘無建議寫「無」）。
 
-引導時依本文還缺哪幾章，向使用者列出上面對應的素材，並說明報告書一定要有合格的摘要；摘要合格但本文未備妥時，只能產出待補的骨架。
+引導時依本文還缺哪幾章（`init` 範例裡的示範段落不算已備妥），向使用者列出上面對應的素材，並說明報告書一定要有合格的摘要；摘要合格但本文未備妥時，只能產出待補的骨架。
 
 **本工具不提供逐字稿錄製／轉錄功能**——逐字稿／筆記由使用者自行準備並提供。
 
@@ -199,6 +199,8 @@ python -m tripkit init --directory data/my-agency
 
 開啟 `data/my-agency/trip.json`，將 `agency` 欄位的 `"○○部"` 改為貴機關全銜，`unit`、`head_title` 填實際值。`traveler` 填出差人員職稱與姓名。`finance.json` 的 `agency.full_name` 要改成同一個全銜。
 
+範例的行程、摘要和 `report_content` 三章都是示範內容，要換成這趟出差的實際內容。還沒備妥的章節，先從 `report_content` 刪掉該欄位；三章都還沒有，就刪掉整個 `report_content`，否則示範段落會直接印進報告書。
+
 ```json
 {
   "agency": {
@@ -215,7 +217,9 @@ python -m tripkit init --directory data/my-agency
 }
 ```
 
-**步驟三：填 `per_diem_base`**
+**步驟三：改逐日資料並填 `per_diem_base`**
+
+`finance.json` 的 `segments` 要依實際行程逐日重建，首末日期必須等於 `trip.json` 的 `start_date` 與 `end_date`，否則步驟四會中止。範例的返國日、核准日數、供膳宿與人工費用也要一併核對更換。
 
 `finance.json` 每個 `segment` 的 `per_diem_base` 填當年度官方日支基準額（美元）。填值方式詳見下一節。
 
@@ -228,7 +232,7 @@ python -m tripkit render --trip data/my-agency/trip.json --finance data/my-agenc
 
 `report.docx` 的本文由 `report_content` 帶入；本文尚未備妥時，兩條指令都加 `--allow-incomplete-report`（摘要仍檢核），未填章節保留撰寫提示，在 Word 補齊、核閱後再轉 PDF 送核。
 
-要在自己的 Python 程式裡產出報告書、審核表、手冊或經費表時，先用 `tripkit.validation` 的 `validate_trip`（行程資料）、`validate_finance`（經費資料）驗證，兩份都有時再加 `validate_pair`（要產報告時用 `validate_trip(trip, report=True)`，只要骨架才加 `allow_incomplete_report=True`；自行用 `jsonschema` 驗時要帶 `FormatChecker()`，否則日期格式不會被檢查），再呼叫〈輸出文件用途〉表中的函式；`render.*` 本身不做完整資料驗證。航班比較的驗證與排序步驟不同，請直接用 `tripkit flights`。
+要在自己的 Python 程式裡產出報告書、審核表、手冊或經費表時，先用 `tripkit.validation` 的 `validate_trip`（行程資料）、`validate_finance`（經費資料）驗證，兩份都有時再加 `validate_pair`（要產報告時用 `validate_trip(trip, report=True)`，只要骨架才加 `allow_incomplete_report=True`；自行用 `jsonschema` 驗時要帶 `FormatChecker()`，否則日期格式不會被檢查），再呼叫〈輸出文件用途〉表中的函式；`render.*` 本身不做完整資料驗證。驗證不過會丟出例外，此時應停止產出；驗證通過時各函式會回傳提醒清單（例如未標返國日），請顯示出來交承辦覆核。航班比較的驗證與排序步驟不同，請直接用 `tripkit flights`。
 
 ---
 
@@ -376,7 +380,7 @@ Claude Code 會嘗試取得當年度數額，填入後請確認：
 
 該指引按 A–H 八區組織，每題以「**方向 → 需向官方確認的點 → 工具端如何反映**」呈現。定位是**方向性參考，非個案認定**：只講「往哪個方向想、該確認什麼」，不下結論、不給可照抄金額比例，凡個案認定一律導回主計總處與貴機關核定。
 
-要查主計總處歷年函釋與主計長信箱答復的個案，用 **[docs/解釋彙編逐案索引.md](docs/解釋彙編逐案索引.md)**：依要點各點編號列出 115 年 12 月版《解釋彙編》全部 91 案，附函釋文號、要旨與備註，並列出與 107.4 修編相比未再收錄與答復方向不同的案子。115.12 版案號與舊版不同。本文以版次與案號簡引，文號見逐案索引；對外正式引用時寫版次與文號；索引沒有列文號的案子（例如 2-1、3-1），依索引所載的機關、日期、刊物期別或信箱名稱引用，不自行補造缺少的資訊。彙編本身不是法規，不覆蓋現行條文。
+要查主計總處歷年函釋與主計長信箱答復的個案，用 **[docs/解釋彙編逐案索引.md](docs/解釋彙編逐案索引.md)**：依要點各點編號列出 115 年 12 月版《解釋彙編》全部 91 案，附函釋文號、要旨與備註，並列出與 107.4 修編相比未再收錄與答復方向不同的案子。115.12 版案號與舊版不同。本文以版次與案號簡引，文號見逐案索引；對外正式引用前先核對原文，寫明版次、案號、文號並附索引的備註；索引沒有列文號的案子（例如 2-1、3-1），改寫索引所載的機關、日期、刊物期別或信箱名稱，不自行補造缺少的資訊。彙編本身不是法規，不覆蓋現行條文。
 
 以延後返國為例，要分開看兩件事。延期返國本身依要點第 3 點，除有不可歸責於出差人員的事由外，須事先經機關首長核准。因阻滯致超出預定出差日數時，延返期間能否報支生活費看第 12 點：因患病或意外事故阻滯、提出確實證明並經機關首長核准者，得按日報支；班機問題等個案見上開指引 F 區（115.12 版解釋彙編 12-2）。旺季訂不到票不屬患病或意外事故，延返期間不得報支生活費，即使核給公假也一樣（115.12 版解釋彙編 3-1）。工具端只在延返期間的生活費經核准可報支時，才於該日 `segment` 設 `approved_extension: true`；只核准延期返國或核給公假、生活費不得報支的，不設這個旗標，並在該日設 `reimbursable: false` 與 `exclusion_reason`；未填 `approved_days` 時，只是不設旗標並不會排除該日日支（見〈計算器 scope 邊界〉一節與 `calc.per_diem` 之 `approved_days` / `approved_extension`）。詳見上開指引。
 
