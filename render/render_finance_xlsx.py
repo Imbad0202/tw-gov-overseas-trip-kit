@@ -35,14 +35,15 @@ def render_finance_xlsx(data: dict, out_path: str) -> None:
         conditions = [{"none": "自理膳宿", "board_only": "供膳不供宿",
                        "lodging_only": "供宿不供膳", "board_and_lodging": "供膳宿"}
                       [seg.get("host_provided", "none")]]
-        if seg.get("is_return_day") and not seg["excluded"]:
-            conditions.append("返國日30%")
-        if seg.get("day_index_same_place", 1) > 30:
-            conditions.append(f"同地第{seg['day_index_same_place']}日（30/90日模型）")
-        if seg.get("reduction_exempt"):
-            conditions.append("遞減豁免")
-        if seg.get("approved_extension") and not seg["excluded"]:
-            conditions.append("延返生活費已核准")
+        if not seg["excluded"]:  # 不列日支的日子沒有套用這些條件
+            if seg.get("is_return_day"):
+                conditions.append("返國日30%")
+            if seg.get("day_index_same_place", 1) > 30:
+                conditions.append(f"同地第{seg['day_index_same_place']}日（30/90日模型）")
+            if seg.get("reduction_exempt"):
+                conditions.append("遞減豁免")
+            if seg.get("approved_extension"):
+                conditions.append("延返生活費已核准")
         if seg.get("cash_allowance_usd"):
             conditions.append(f"現金津貼US$ {seg['cash_allowance_usd']}")
         if seg.get("meals_not_provided"):

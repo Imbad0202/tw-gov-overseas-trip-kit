@@ -65,8 +65,9 @@ def validate_finance(data):
     segments = inputs["segments"]
     if not segments and not inputs.get("manual_items"):
         raise ValueError("$.per_diem_inputs: 至少填一筆日支或人工項目，不能產出空經費表")
-    compute_trip_per_diem(segments, inputs.get("manual_items"), inputs.get("approved_days"),
-                          approved_start_date=inputs.get("approved_start_date"))
+    result = compute_trip_per_diem(segments, inputs.get("manual_items"), inputs.get("approved_days"),
+                                   approved_start_date=inputs.get("approved_start_date"))
+    counted = [seg for seg in result["per_segment"] if not seg["excluded"]]
     warnings = []
     if segments and inputs.get("approved_days") is None:
         warnings.append("未填 approved_days：不會自動排除超出核准期間、生活費未核准報支的日子，請核對核准期間")
@@ -74,11 +75,11 @@ def validate_finance(data):
         warnings.append("首日不列日支：如為因私提前出國，請同時填 approved_start_date（核准起日）與 approved_days（核准日數），避免核准期間提前起算")
     if any(not seg.get("rate_source") for seg in segments):
         warnings.append("部分日支未填 rate_source：請核對適用年度、城市／季節的官方數額並記錄來源")
-    if any(seg["per_diem_base"] == 0 and seg.get("reimbursable", True) for seg in segments):
+    if any(seg["per_diem_base"] == 0 for seg in counted):
         warnings.append("部分可報支日的 per_diem_base 為 0，請確認是否尚未填值")
     if any(seg.get("cash_allowance_usd", 0) > 0 and
            seg.get("cash_allowance_usd", 0) >= seg["per_diem_base"] * 0.1 and
-           seg.get("host_provided") in ("board_only", "lodging_only") for seg in segments):
+           seg.get("host_provided") in ("board_only", "lodging_only") for seg in counted):
         warnings.append("部分供膳宿且津貼達日支10%：現模型只扣零用補足，高額津貼須依用途及機關認定覆核")
     if segments:
         dates = [date.fromisoformat(seg["date"]) for seg in segments]
@@ -91,9 +92,9 @@ def validate_finance(data):
             raise ValueError("$.per_diem_inputs.segments: 單趟僅最後一筆可標返國日；多趟請分檔")
         if not returns:
             warnings.append("未標返國當日；如為完整出差請核對末日，部分期間試算可省略")
-        if any(seg.get("reimbursable", True) and seg.get("is_return_day") and (seg.get("host_provided", "none") != "none"
+        if any(seg.get("is_return_day") and (seg.get("host_provided", "none") != "none"
                 or seg.get("cash_allowance_usd") or seg.get("day_index_same_place", 1) > 30)
-               for seg in segments):
+               for seg in counted):
             warnings.append("返國日與供膳宿／津貼／長駐併用：現模型先取30%再乘遞減，請人工覆核，非個案認定")
     if any(m["amount_usd"] < 0 for m in inputs.get("manual_items", [])):
         warnings.append("人工項目含負值調整，請於 note 註明扣除／退款／避免重複計列的依據")
