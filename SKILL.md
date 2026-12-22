@@ -219,7 +219,7 @@ python -m tripkit init --directory data/my-agency
 
 **步驟三：改逐日資料並填 `per_diem_base`**
 
-`finance.json` 的 `segments` 要依實際行程逐日重建。有逐日資料時，首末日期必須等於 `trip.json` 的 `start_date` 與 `end_date`，否則步驟四會中止；`segments` 為空、只有人工項目時，工具不檢查日期，請確認本案確實不列日支。範例的返國日、核准日數、供膳宿與人工費用也要一併核對更換。
+`finance.json` 的 `segments` 要依實際行程逐日重建。有逐日資料時，首末日期必須等於 `trip.json` 的 `start_date` 與 `end_date`，否則步驟四會中止。範例的返國日、核准日數、供膳宿與人工費用也要一併核對更換。
 
 `finance.json` 每個 `segment` 的 `per_diem_base` 填當年度官方日支基準額（美元）。填值方式詳見下一節。
 
