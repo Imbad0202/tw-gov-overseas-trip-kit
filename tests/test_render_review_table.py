@@ -52,3 +52,11 @@ def test_header_missing_fields_no_error(tmp_path):
     render_review_table_docx(minimal_data, str(out))  # 不應拋出任何 exception
     doc = Document(str(out))
     assert doc is not None
+
+
+def test_page_is_a4_portrait(tmp_path):
+    """issue #12：python-docx 預設 Letter。"""
+    out = tmp_path / "a4.docx"
+    render_review_table_docx(DATA, str(out))
+    pg = Document(str(out)).sections[0]._sectPr.pgSz
+    assert (pg.w.twips, pg.h.twips) == (11906, 16838)

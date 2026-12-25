@@ -12,6 +12,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - SKILL.md 拿掉手動目錄，由 32,943 縮到 32,286 位元組。`AGENTS.md` 指向同一份內容，Codex 預設只讀前 32 KiB（32,768 位元組），原本讀不到免責聲明的最後一段。
 
 ### 修正
+- Windows 上 clone 下來的入口檔不再是空的：`AGENTS.md`、`GEMINI.md` 與 `skills/tw-gov-overseas-trip-kit/SKILL.md` 由 symlink 改為 `SKILL.md` 的實體複本，一致性檢查會擋內容不同的情況。改完 `SKILL.md` 要複製到這三個檔。
+- 出國報告書與審核表的 DOCX 改為 A4 直式（原本是 Letter），依附件一「版面設定：A4 直式橫書」。
 - SKILL.md 補明路徑與指令以工具根目錄為準。以外掛安裝時，本檔所在資料夾沒有 `README.md`、`docs/`、`schema/` 與 `pyproject.toml`，照原本的寫法會找不到。
 
 ## [1.7.1] — 2026-12-22
