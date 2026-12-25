@@ -8,6 +8,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### 變更
+- SKILL.md 拿掉手動目錄，由 32,943 縮到 32,286 位元組。`AGENTS.md` 指向同一份內容，Codex 預設只讀前 32 KiB（32,768 位元組），原本讀不到免責聲明的最後一段。
+
+### 修正
+- SKILL.md 補明路徑與指令以工具根目錄為準。以外掛安裝時，本檔所在資料夾沒有 `README.md`、`docs/`、`schema/` 與 `pyproject.toml`，照原本的寫法會找不到。
+
 ## [1.7.1] — 2026-12-22
 
 ### 變更

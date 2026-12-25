@@ -19,6 +19,8 @@ license: MIT
 > 日支數額表（生活費日支數額表）**不內建於工具**，須由使用者帶入當年度官方版本。
 > 詳見本文〈日支基準額填值流程〉一節及 [DISCLAIMER.md](DISCLAIMER.md)。
 
+> **路徑以工具根目錄為準**：`README.md`、`DISCLAIMER.md`、`docs/`、`schema/` 與 `pip install -e .` 都在有 `pyproject.toml` 的那一層。本檔從 `skills/` 底下載入時（例如以外掛安裝），根目錄是實際位置往上兩層。
+
 ---
 
 ## 建議先用指令入口
@@ -36,23 +38,6 @@ python -m tripkit render --trip data/my-trip/trip.json --finance data/my-trip/fi
 `tripkit flights --input data/my-trip/flight-options.json` 可產航班比較。候選使用獨立 JSON（`schema/flight-options.schema.json`），不入 trip.json、不連動核銷。
 
 操作與錯誤處理見 [README.md](README.md)，完整情境與人工界線見 [docs/情境覆蓋表.md](docs/情境覆蓋表.md)。一份財務資料為一人一趟，經費表只收美元，不能直接當臺幣核銷表。
-
----
-
-## 目錄
-
-1. [輸出文件用途](#輸出文件用途)
-2. [行前手冊（可選 deliverable）](#行前手冊可選-deliverable)
-3. [航班查價比較（可選 deliverable）](#航班查價比較可選-deliverable)
-4. [輸入 schema 路徑](#輸入-schema-路徑)
-5. [充實報告本文（目的／過程／心得及建議）](#充實報告本文目的過程心得及建議)
-6. [啟動流程：帶入你機關的範例](#啟動流程帶入你機關的範例)
-7. [日支基準額填值流程（`per_diem_base`）](#日支基準額填值流程per_diem_base)
-8. [B 類人工值填入](#b-類人工值填入)
-9. [計算器 scope 邊界](#計算器-scope-邊界)
-10. [個案報支方向指引（延返 / 艙等 / 保險等）](#個案報支方向指引延返--艙等--保險等)
-11. [docx 轉 PDF 指引](#docx-轉-pdf-指引)
-12. [法規版本鎖定提醒與免責聲明](#法規版本鎖定提醒與免責聲明)
 
 ---
 
