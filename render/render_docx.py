@@ -2,7 +2,7 @@
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
-from docx.shared import RGBColor
+from docx.shared import Mm, RGBColor
 from render.docx_fonts import set_run_font
 from render.validators import format_country_region, validate_summary, validate_dates
 
@@ -23,8 +23,16 @@ REVIEW_ITEMS = [
 SIGNATURES = ["出國人", "一級單位主管", "機關首長或授權人員"]
 
 
-def render_review_table_docx(data: dict, out_path: str) -> None:
+def _a4_document():
+    """python-docx 預設 Letter；附件一版面設定為 A4 直式。要在加表格之前設。"""
     doc = Document()
+    section = doc.sections[0]
+    section.page_width, section.page_height = Mm(210), Mm(297)
+    return doc
+
+
+def render_review_table_docx(data: dict, out_path: str) -> None:
+    doc = _a4_document()
     agency = data.get("agency") or {}
     traveler = data.get("traveler") or {}
     trip = data.get("trip") or {}
@@ -81,7 +89,7 @@ def render_report_docx(data: dict, out_path: str) -> None:
     validate_summary(data.get("summary", ""))    # fail fast 在最前
     validate_dates(trip["start_date"], trip["end_date"])  # P2-3：日期邏輯驗證
 
-    doc = Document()
+    doc = _a4_document()
     sec = doc.sections[0]
 
     # 封面三段（附件一規格）

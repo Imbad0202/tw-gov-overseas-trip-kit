@@ -116,7 +116,7 @@ Besides calling it as a Python package, this toolkit is packaged as an AI skill 
 |---|---|---|
 | claude.ai / cowork | `skill.zip` | Download `tw-gov-overseas-trip-kit-skill-vX.Y.Z.zip` from [Releases](https://github.com/Imbad0202/tw-gov-overseas-trip-kit/releases) and upload it |
 | Claude Code | `.claude-plugin/plugin.json` | Load as a plugin after cloning, or `git clone` into `~/.claude/skills/` |
-| Codex / Gemini CLIs | `AGENTS.md` / `GEMINI.md` | Clone into your working directory; the agent reads them (both point to `SKILL.md`) |
+| Codex / Gemini CLIs | `AGENTS.md` / `GEMINI.md` | Clone into your working directory; the agent reads them (both are copies of `SKILL.md`) |
 | Any vendor | clone and go | Clone the repo; each entry file sits at the root |
 
 When using it, have the AI bring in your agency's data (`trip.json`) and fill `per_diem_base` from the current-year official per-diem table (the table is not bundled). For advanced usage see [SKILL.md](SKILL.md).

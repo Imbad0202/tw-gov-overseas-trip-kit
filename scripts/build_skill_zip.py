@@ -28,7 +28,7 @@ def main():
             source = REPO / name
             if not source.resolve().is_relative_to(REPO):
                 raise ValueError(f"Refusing external symlink: {name}")
-            # Read bytes to dereference the kit's internal SKILL aliases portably.
+            # read_bytes follows any in-repo symlink, so the archive holds content.
             # ZipFile emits UTF-8 names, including Traditional Chinese guide names.
             archive.writestr(f"tw-gov-overseas-trip-kit/{name}", source.read_bytes())
     print(output)

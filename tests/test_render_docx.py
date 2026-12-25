@@ -41,3 +41,11 @@ def test_body_sections_have_grey_writing_hints(tmp_path):
     # 提示須為灰色
     for p in hint_paras:
         assert p.runs and p.runs[0].font.color.rgb == RGBColor(0x80, 0x80, 0x80)
+
+
+def test_page_is_a4_portrait(tmp_path):
+    """issue #12：python-docx 預設 Letter。"""
+    out = tmp_path / "a4.docx"
+    render_report_docx(DATA, str(out))
+    pg = Document(str(out)).sections[0]._sectPr.pgSz
+    assert (pg.w.twips, pg.h.twips) == (11906, 16838)

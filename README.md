@@ -139,7 +139,7 @@ python -m tripkit flights --input data/my-trip/flight-options.json --out output/
 |---|---|---|
 | claude.ai / cowork | `skill.zip` | 至 [Releases](https://github.com/Imbad0202/tw-gov-overseas-trip-kit/releases) 下載 `tw-gov-overseas-trip-kit-skill-vX.Y.Z.zip` 上傳載入 |
 | Claude Code | `.claude-plugin/plugin.json` | clone 後以 plugin 載入，或 `git clone` 至 `~/.claude/skills/` |
-| Codex / Gemini 等 CLI | `AGENTS.md` / `GEMINI.md` | clone 後置於工作目錄，agent 會讀取（兩者皆指向 `SKILL.md`） |
+| Codex / Gemini 等 CLI | `AGENTS.md` / `GEMINI.md` | clone 後置於工作目錄，agent 會讀取（兩者內容與 `SKILL.md` 相同） |
 | 任何 vendor | clone 即用 | clone repo，各入口檔在根目錄就位 |
 
 使用時請 AI 帶入貴機關資料（`trip.json`），並依當年度官方日支表填 `per_diem_base`（工具不內建日支數額表）。進階用法見 [SKILL.md](SKILL.md)。

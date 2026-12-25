@@ -9,6 +9,7 @@
 5. 版本號對齊：SKILL.md frontmatter、pyproject.toml、plugin.json、README / README_EN badge、CHANGELOG 最新 entry
 6. README / README_EN 的 **Last Updated** 日期等於 CHANGELOG 最新 entry 日期
 7. README / README_EN 有「## What's new in v<當前版本>」段
+8. AGENTS.md、GEMINI.md、skills/ 底下的 SKILL.md 是實體檔且內容等於根目錄 SKILL.md
 
 fail 即 exit 1。
 """
@@ -100,6 +101,12 @@ for name in ("README.md", "README_EN.md"):
         ERRORS.append(f"DATE MISMATCH: {name} Last Updated {updated} != CHANGELOG {changelog_date}")
     if current and not re.search(rf"^## What's new in v{re.escape(current)}\s*$", text, re.M):
         ERRORS.append(f"MISSING in {name}: '## What's new in v{current}'")
+
+# 8. 三個入口是 SKILL.md 的實體複本（symlink 在 Windows 上 clone 下來只剩一行路徑）
+for name in ("AGENTS.md", "GEMINI.md", "skills/tw-gov-overseas-trip-kit/SKILL.md"):
+    copy = REPO / name
+    if copy.is_symlink() or not copy.is_file() or copy.read_bytes() != (REPO / "SKILL.md").read_bytes():
+        ERRORS.append(f"ENTRY COPY: {name} 須是實體檔且與 SKILL.md 相同（改完 SKILL.md 後複製過去）")
 
 # 結果
 if ERRORS:
